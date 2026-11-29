@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<!--
+  Gazebo and ros2_control additions for the TerraTwin UGV. Included from terratwin_ugv.urdf.xacro,
+  so it is also loaded (and ignored) by robot_state_publisher and RViz.
+
+  Four wheel joints are velocity-commanded through gz_ros2_control; diff_drive_controller
+  (config/ugv_controllers.yaml) turns /ugv/cmd_vel into left/right wheel speeds and publishes odometry.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="controllers_file" default="$(find terratwin_ugv)/config/ugv_controllers.yaml"/>
+
+  <xacro:macro name="wheel_command" params="name">
+    <joint name="${name}_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-30</param>
+        <param name="max">30</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:wheel_command name="front_left"/>
+    <xacro:wheel_command name="front_right"/>
+    <xacro:wheel_command name="rear_left"/>
+    <xacro:wheel_command name="rear_right"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgz_ros2_control-system.so"
+            name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg controllers_file)</parameters>
+      <ros>
+        <namespace>/ugv</namespace>
+      </ros>
+    </plugin>
+  </gazebo>
+
+  <!-- Wheel/ground friction. mu2 (lateral) is lower than mu1 so the skid-steer base can turn;
+       odometry accuracy for turns must be calibrated against Gazebo ground truth. -->
+  <xacro:macro name="wheel_friction" params="name">
+    <gazebo reference="${name}_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>0.4</mu2>
+    </gazebo>
+  </xacro:macro>
+  <xacro:wheel_friction name="front_left"/>
+  <xacro:wheel_friction name="front_right"/>
+  <xacro:wheel_friction name="rear_left"/>
+  <xacro:wheel_friction name="rear_right"/>
+
+</robot>
