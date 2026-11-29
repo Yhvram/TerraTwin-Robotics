@@ -32,12 +32,21 @@ Expect `joint_state_broadcaster` and `diff_drive_controller` both `active`, and 
 
 ## The world
 
+![Top-down layout of the field world](../../../docs/images/terratwin_field_layout.png)
+
+*Layout diagram generated from the SDF, not a Gazebo screenshot. Regenerate it after editing the world:*
+`python3 scripts/render_world_layout.py ros2_ws/src/terratwin_simulation/worlds/terratwin_field.sdf docs/images/terratwin_field_layout.png`
+
 `worlds/terratwin_field.sdf`, metres, x along the rows:
 
 - Six crop rows, 8 m long, 0.9 m apart (0.70 m clear corridors for a 0.31 m rover)
 - 2 m headlands at both ends for turning, boundary walls, one rock on the +x headland
 - Spawn at (-5, 0) in the middle corridor, facing +x
 - The GNSS datum is a placeholder (0, 0); set it to the real field before using GPS geofencing
+
+## Gazebo screenshots
+
+Screenshots of the running simulation are added from a machine that can run Gazebo (save them as `docs/images/gazebo_<what>.png`, for example `gazebo_world.png` and `gazebo_rover_in_row.png`). In the Gazebo window, the camera icon in the toolbar saves a screenshot, or use the OS screenshot tool. Start without `gz_extra_args:='-s'` so the GUI opens.
 
 ## Tests
 
