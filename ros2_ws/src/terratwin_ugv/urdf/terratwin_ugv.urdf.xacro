@@ -159,6 +159,6 @@
   </joint>
 
   <!-- ========== Gazebo + ros2_control (wheel drive, friction) ========== -->
-  <xacro:include filename="$(dirname)/terratwin_ugv.gazebo.xacro"/>
+  <xacro:include filename="$(find terratwin_ugv)/urdf/terratwin_ugv.gazebo.xacro"/>
 
 </robot>
