@@ -21,6 +21,11 @@ PACKAGES=(
   robot-state-publisher
   joint-state-publisher
   joint-state-publisher-gui
+  ros-gz-sim
+  ros-gz-bridge
+  controller-manager
+  diff-drive-controller
+  joint-state-broadcaster
   rviz2
 )
 
