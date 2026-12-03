@@ -41,6 +41,19 @@
     </plugin>
   </gazebo>
 
+  <!-- Ground-truth odometry from the simulator, relative to the spawn pose (same origin as the
+       controller's /ugv/odom). Used to measure odometry drift; never feed it to the estimator. -->
+  <gazebo>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>ugv/ground_truth_odom</odom_frame>
+      <robot_base_frame>ugv/base_footprint</robot_base_frame>
+      <odom_topic>/ugv/ground_truth/odom</odom_topic>
+      <dimensions>2</dimensions>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+
   <!-- Wheel/ground friction. mu2 (lateral) is lower than mu1 so the skid-steer base can turn;
        odometry accuracy for turns must be calibrated against Gazebo ground truth. -->
   <xacro:macro name="wheel_friction" params="name">

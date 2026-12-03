@@ -30,6 +30,28 @@ ros2 control list_controllers -c /ugv/controller_manager
 
 Expect `joint_state_broadcaster` and `diff_drive_controller` both `active`, and the rover to move forward along the corridor.
 
+## Sensors
+
+Sensors are simulated by Gazebo and bridged one way (Gazebo to ROS). Frames carry the `ugv/` prefix.
+
+| Topic | Type | Rate | Frame |
+|---|---|---|---|
+| `/ugv/scan` | `sensor_msgs/LaserScan` | 10 Hz, 360 samples, 0.05 to 10 m | `ugv/lidar_link` |
+| `/ugv/imu` | `sensor_msgs/Imu` | 100 Hz | `ugv/imu_link` |
+| `/ugv/fix` | `sensor_msgs/NavSatFix` | 5 Hz | `ugv/gnss_link` |
+| `/ugv/odom` | `nav_msgs/Odometry` | controller | `ugv/odom` to `ugv/base_footprint` |
+| `/ugv/ground_truth/odom` | `nav_msgs/Odometry` | 50 Hz | ground truth, for measuring drift only |
+| `/ugv/camera/image_raw`, `/ugv/camera/camera_info` | Image, CameraInfo | 15 Hz | `ugv/camera_optical_frame` (opt-in) |
+
+Options: `sensors:=false` removes LiDAR/IMU/GNSS, `camera:=true` adds the camera. A server-only run (`-s`) with LiDAR or camera needs headless rendering:
+
+```bash
+ros2 launch terratwin_simulation sim.launch.py gz_extra_args:='-s --headless-rendering'
+ros2 launch terratwin_simulation sim.launch.py camera:=true
+```
+
+Noise values are placeholders, not calibrated. GNSS noise is off. Sensor QoS follows the sensor-data profile; echo with `--qos-reliability best_effort`.
+
 ## The world
 
 ![Top-down layout of the field world](../../../docs/images/terratwin_field_layout.png)

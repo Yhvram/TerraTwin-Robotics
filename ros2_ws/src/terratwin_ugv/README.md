@@ -1,6 +1,6 @@
 # terratwin_ugv
 
-Four-wheel differential-drive (skid-steer) rover, about 1 ft overall. This package currently holds the robot description; Gazebo sensors and `ros2_control` are added in the simulation step.
+Four-wheel differential-drive (skid-steer) rover, about 1 ft overall. This package currently holds the robot description; Gazebo sensors (`urdf/terratwin_ugv.sensors.xacro`) and `ros2_control` are part of the model; see `terratwin_simulation` for the topic table.
 
 ## View the model
 

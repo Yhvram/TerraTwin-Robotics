@@ -1,6 +1,7 @@
 """Start Gazebo with the field world, spawn the UGV and bring up its controllers."""
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, RegisterEventHandler
+from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
@@ -33,7 +34,11 @@ def generate_launch_description():
     gz_extra_args = LaunchConfiguration('gz_extra_args')
 
     robot_description = ParameterValue(
-        Command(['xacro ', PathJoinSubstitution([ugv_share, 'urdf', 'terratwin_ugv.urdf.xacro'])]),
+        Command([
+            'xacro ', PathJoinSubstitution([ugv_share, 'urdf', 'terratwin_ugv.urdf.xacro']),
+            ' sensors:=', LaunchConfiguration('sensors'),
+            ' camera:=', LaunchConfiguration('camera'),
+        ]),
         value_type=str)
 
     gz_sim = IncludeLaunchDescription(
@@ -78,6 +83,18 @@ def generate_launch_description():
         output='screen',
     )
 
+    camera_bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        name='camera_bridge',
+        parameters=[{
+            'config_file': PathJoinSubstitution([sim_share, 'config', 'ugv_camera_bridge.yaml']),
+            'use_sim_time': True,
+        }],
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('camera')),
+    )
+
     joint_state_broadcaster = spawner('joint_state_broadcaster')
     # The controller publishes under its own name; expose the interfaces on /ugv/cmd_vel and /ugv/odom.
     diff_drive_controller = spawner('diff_drive_controller', [
@@ -94,6 +111,12 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'gz_extra_args', default_value='',
             description="Extra gz sim flags, e.g. '-s' for headless (server only)."),
+        DeclareLaunchArgument(
+            'sensors', default_value='true',
+            description='Add the LiDAR, IMU and GNSS sensors (true/false).'),
+        DeclareLaunchArgument(
+            'camera', default_value='false',
+            description='Add the front camera and bridge it (true/false); rendering is costly.'),
         DeclareLaunchArgument('x', default_value='-5.0', description='Spawn x (m).'),
         DeclareLaunchArgument('y', default_value='0.0', description='Spawn y (m).'),
         DeclareLaunchArgument('z', default_value='0.1', description='Spawn z (m).'),
@@ -102,6 +125,7 @@ def generate_launch_description():
         gz_sim,
         robot_state_publisher,
         bridge,
+        camera_bridge,
         spawn_ugv,
         # Start controllers only after the robot exists in Gazebo, one after the other.
         RegisterEventHandler(OnProcessExit(

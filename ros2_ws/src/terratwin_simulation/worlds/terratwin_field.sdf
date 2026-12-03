@@ -10,7 +10,7 @@
   The rover spawns at (-5, 0) facing +x, in the corridor between the two middle rows.
 
   The spherical_coordinates datum is a placeholder (0, 0); set it to the real field datum before
-  using GNSS-based geofencing. Sensor plugins (sensors, IMU, navsat) are added with the sensors.
+  using GNSS-based geofencing.
 -->
 <sdf version="1.10">
   <world name="terratwin_field">
@@ -23,6 +23,13 @@
     <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
     <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
     <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <!-- Sensor systems: rendering sensors (LiDAR, camera) need the Sensors system, so a
+         server-only run (gz sim -s) must also enable headless rendering. See the README. -->
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
 
     <gravity>0 0 -9.8</gravity>
 

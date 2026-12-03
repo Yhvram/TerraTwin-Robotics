@@ -48,7 +48,8 @@ def test_ros2_control_declares_four_velocity_wheels(robot):
 
 
 def test_gazebo_plugin_points_at_controller_config(robot):
-    plugins = [p for g in robot.findall('gazebo') for p in g.findall('plugin')]
+    plugins = [p for g in robot.findall('gazebo') for p in g.findall('plugin')
+               if p.get('filename') == 'libgz_ros2_control-system.so']
     assert len(plugins) == 1
     plugin = plugins[0]
     assert plugin.get('filename') == 'libgz_ros2_control-system.so'

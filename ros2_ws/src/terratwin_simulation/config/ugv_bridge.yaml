@@ -1,7 +1,32 @@
 # Gazebo <-> ROS 2 topic bridge for the UGV simulation (ros_gz_bridge parameter_bridge).
-# Sensor topics (/ugv/scan, /ugv/imu, /ugv/fix, camera) are added with the sensors.
+# Topic names and types follow docs/robotics/SENSOR_INTERFACE_SPEC.md.
 - ros_topic_name: "/clock"
   gz_topic_name: "/clock"
   ros_type_name: "rosgraph_msgs/msg/Clock"
   gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/ugv/scan"
+  gz_topic_name: "/ugv/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/ugv/imu"
+  gz_topic_name: "/ugv/imu"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/ugv/fix"
+  gz_topic_name: "/ugv/fix"
+  ros_type_name: "sensor_msgs/msg/NavSatFix"
+  gz_type_name: "gz.msgs.NavSat"
+  direction: GZ_TO_ROS
+
+# Simulator ground truth, for measuring odometry drift only.
+- ros_topic_name: "/ugv/ground_truth/odom"
+  gz_topic_name: "/ugv/ground_truth/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
   direction: GZ_TO_ROS
