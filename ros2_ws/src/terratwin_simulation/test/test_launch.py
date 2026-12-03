@@ -19,7 +19,7 @@ def test_launch_description_builds():
     description = load()
     entities = description.entities
     arguments = {e.name for e in entities if isinstance(e, DeclareLaunchArgument)}
-    assert arguments >= {'world', 'gz_extra_args', 'x', 'y', 'z', 'yaw'}
+    assert arguments >= {'world', 'gz_extra_args', 'sensors', 'camera', 'x', 'y', 'z', 'yaw'}
     assert sum(isinstance(e, IncludeLaunchDescription) for e in entities) == 1
-    assert sum(isinstance(e, Node) for e in entities) == 3  # state publisher, spawn, bridge
+    assert sum(isinstance(e, Node) for e in entities) == 4  # state publisher, spawn, bridge, camera bridge
     assert sum(isinstance(e, RegisterEventHandler) for e in entities) == 2  # controllers in order

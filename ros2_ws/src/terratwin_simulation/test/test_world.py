@@ -50,6 +50,9 @@ def test_required_gazebo_systems_are_loaded(world):
         'gz::sim::systems::Physics',
         'gz::sim::systems::UserCommands',
         'gz::sim::systems::SceneBroadcaster',
+        'gz::sim::systems::Sensors',
+        'gz::sim::systems::Imu',
+        'gz::sim::systems::NavSat',
     }
 
 
