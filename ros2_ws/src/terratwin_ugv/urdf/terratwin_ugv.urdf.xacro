@@ -161,4 +161,7 @@
   <!-- ========== Gazebo + ros2_control (wheel drive, friction) ========== -->
   <xacro:include filename="$(find terratwin_ugv)/urdf/terratwin_ugv.gazebo.xacro"/>
 
+  <!-- ========== Gazebo sensors: LiDAR, IMU, GNSS, optional camera ========== -->
+  <xacro:include filename="$(find terratwin_ugv)/urdf/terratwin_ugv.sensors.xacro"/>
+
 </robot>

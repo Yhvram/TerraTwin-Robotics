@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<!--
+  Gazebo sensors for the TerraTwin UGV. Included from terratwin_ugv.urdf.xacro.
+
+  Arguments:
+    sensors  (default true)   LiDAR, IMU and GNSS
+    camera   (default false)  front camera; rendering is expensive in a VM, so it is opt-in
+
+  Topics and frames follow docs/robotics/SENSOR_INTERFACE_SPEC.md. Each sensor's gz_frame_id is the
+  prefixed TF frame (ugv/<link>) so messages line up with robot_state_publisher's frame_prefix.
+
+  Noise values are placeholders, not datasheet numbers; replace them once the hardware is chosen.
+  GNSS noise is intentionally not modelled yet.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="sensors" default="true"/>
+  <xacro:arg name="camera" default="false"/>
+
+  <xacro:property name="lidar_rate" value="10"/>
+  <xacro:property name="lidar_samples" value="360"/>
+  <xacro:property name="lidar_min_range" value="0.05"/>
+  <xacro:property name="lidar_max_range" value="10.0"/>
+  <xacro:property name="imu_rate" value="100"/>
+  <xacro:property name="gnss_rate" value="5"/>
+  <xacro:property name="camera_rate" value="15"/>
+
+  <xacro:if value="$(arg sensors)">
+
+    <!-- 2D LiDAR (360 degrees, sees crop rows as walls at lidar height) -->
+    <gazebo reference="lidar_link">
+      <sensor name="lidar" type="gpu_lidar">
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <update_rate>${lidar_rate}</update_rate>
+        <topic>/ugv/scan</topic>
+        <gz_frame_id>ugv/lidar_link</gz_frame_id>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>${lidar_samples}</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.14159</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>${lidar_min_range}</min>
+            <max>${lidar_max_range}</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.01</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+    </gazebo>
+
+    <!-- IMU -->
+    <gazebo reference="imu_link">
+      <sensor name="imu" type="imu">
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <update_rate>${imu_rate}</update_rate>
+        <topic>/ugv/imu</topic>
+        <gz_frame_id>ugv/imu_link</gz_frame_id>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0002</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0002</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0002</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+    </gazebo>
+
+    <!-- GNSS (position from the world's spherical_coordinates datum; no noise yet) -->
+    <gazebo reference="gnss_link">
+      <sensor name="gnss" type="navsat">
+        <always_on>true</always_on>
+        <update_rate>${gnss_rate}</update_rate>
+        <topic>/ugv/fix</topic>
+        <gz_frame_id>ugv/gnss_link</gz_frame_id>
+      </sensor>
+    </gazebo>
+
+  </xacro:if>
+
+  <xacro:if value="$(arg camera)">
+
+    <!-- Front camera looks along +x of camera_link; messages are tagged with the optical frame. -->
+    <gazebo reference="camera_link">
+      <sensor name="camera" type="camera">
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <update_rate>${camera_rate}</update_rate>
+        <topic>/ugv/camera/image_raw</topic>
+        <gz_frame_id>ugv/camera_optical_frame</gz_frame_id>
+        <camera>
+          <horizontal_fov>1.047</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.05</near>
+            <far>20.0</far>
+          </clip>
+        </camera>
+      </sensor>
+    </gazebo>
+
+  </xacro:if>
+
+</robot>
