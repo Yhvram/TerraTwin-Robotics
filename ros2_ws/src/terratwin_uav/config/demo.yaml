@@ -1,0 +1,13 @@
+# DEMO values: chosen so both a battery stop and a tank stop happen in a small field.
+/**:
+  ros__parameters:
+    allow_virtual_spray: true     # simulation only; default in code is false
+    capacity_wh: 355.0            # 6S 16 Ah design pack
+    spray_flow_l_min: 0.9
+    spray_rate_l_per_ha: 25.0
+uav_dock_sim:
+  ros__parameters:
+    initial_soc: 0.30             # demo: start low (normal: 1.0)
+    initial_tank_l: 0.07          # demo: part-filled (design: 2.0)
+    dock_fill_l: 0.07             # demo (design: 2.0)
+    charge_speedup: 90.0          # demo: real 1C charge takes about 45 min from 25 %
