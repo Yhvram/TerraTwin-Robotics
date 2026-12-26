@@ -374,7 +374,11 @@ class UavMission(Node):
             self._command(VehicleCommand.VEHICLE_CMD_NAV_LAND)
         self.counter += 1
         if not self.armed:
-            self.get_logger().info(f'Landed {math.hypot(*self.pos[:2]):.2f} m from dock centre')
+            miss = math.hypot(*self.pos[:2])
+            self.get_logger().info(f'Landed {miss:.2f} m from dock centre')
+            if miss > 0.6:                  # same radius dock_sim treats as docked
+                self.state, self.detail = 'ABORTED', f'landed {miss:.1f} m off the dock'
+                return
             finished = self.cancelled or self.resume is None
             self.state, self.counter = ('DONE' if finished else 'SERVICE'), 0
             self.dock_ready, self.service_start = False, time.monotonic()

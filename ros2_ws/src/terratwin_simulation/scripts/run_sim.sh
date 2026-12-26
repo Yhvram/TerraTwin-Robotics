@@ -27,7 +27,7 @@ start px4.log env PX4_SYS_AUTOSTART=4001 PX4_SIM_MODEL=gz_kultiva_uav PX4_GZ_WOR
     "$B/bin/px4" -d "$B/etc" -w "$OUT/px4"
 sleep 8
 "$B/bin/px4-param" set NAV_DLL_ACT 0 >>"$OUT/px4.log" 2>&1   # SIMULATOR ONLY: no ground station
-start ros.log ros2 launch terratwin_uav uav_sim.launch.py
+start ros.log ros2 launch terratwin_uav uav_sim.launch.py params:="${PARAMS:-demo.yaml}"
 sleep 8
 timeout "${MISSION_TIMEOUT:-420}" ros2 run terratwin_uav demo_client \
     --ros-args -p log_path:="$OUT/flight_log.csv" | tee "$OUT/mission.log"

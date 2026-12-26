@@ -1,0 +1,13 @@
+# Forces a battery-triggered return: tiny pack, tank large enough never to run out.
+/**:
+  ros__parameters:
+    allow_virtual_spray: true     # simulation only
+    capacity_wh: 20.0
+    spray_flow_l_min: 0.9
+    spray_rate_l_per_ha: 25.0
+uav_dock_sim:
+  ros__parameters:
+    initial_soc: 1.0
+    initial_tank_l: 2.0
+    dock_fill_l: 2.0
+    charge_speedup: 5.0           # about 40 s of simulated time to recharge
