@@ -2,7 +2,7 @@
 
 ## What exists
 - `ros2_ws/src/terratwin_uav`: mission node (implements the `ExecuteMission` action from `terratwin_interfaces`), patch detector, virtual dock/battery/tank, pure-Python core logic with unit tests.
-- `ros2_ws/src/terratwin_simulation`: Gazebo model of the UAV, a 40 x 28 m field with 5 red "stressed crop" patches, a rover-shaped dock, PX4 settings, `scripts/run_sim.sh`.
+- `ros2_ws/src/terratwin_simulation`: Gazebo model of the UAV, a 40 x 28 m field with 5 red "stressed crop" patches, a fixed ground station, PX4 settings, `scripts/run_sim.sh`.
 - Mission: take off, lawnmower survey, detect patches from the down camera, spray each one (virtual pump), return to the dock when tank or battery runs low, charge and refill, resume where it left off.
 
 ## Design point (a sizing estimate, not a build list)
@@ -24,8 +24,8 @@ Mission completed: 5 of 5 patches found within 0.5 m of their true centres and s
 - **Demo values are not the design values.** The demo uses a 0.07 L tank so that refill stops happen in a small field, and charges 90x faster than real time (`config/demo.yaml`).
 - **Battery-triggered return** (`PARAMS=battery_test.yaml scripts/run_sim.sh`, 20 Wh test pack): two full missions passed, each with 8 battery stops and 5 of 5 patches; lowest charge 30 % against a 25 % reserve; 18 landings within 0.4 m (Gazebo ground truth).
 - **One earlier landing failed:** 1.6 m off the dock by PX4's estimate, with a roll attitude failure logged. It was 1 of 24 landings and the cause is unknown. The mission now aborts with "landed off the dock" (unit-tested, not re-flown). Ground truth was not recorded for that run.
-- **The current UGV cannot carry this UAV.** Its chassis is 0.30 x 0.24 m and about 4 kg; the UAV skids span 0.45 x 0.64 m and it weighs 8.3 kg. The 1.2 x 1.0 m dock in the sim is not your rover.
-- **Battery, tank and dock are virtual** (`dock_sim.py`). The dock is a static box, not the UGV. There is no real docking, charging or pump interface yet.
+- **Docking design:** the UAV charges and refills at a fixed station near the farm, not on the UGV (the rover chassis, 0.30 x 0.24 m, is too small to carry it). The 1.2 x 1.0 m station size is a placeholder.
+- **Battery, tank and dock are virtual** (`dock_sim.py`). The ground station is a static box. There is no real docking, charging or pump interface yet.
 - **Patch detection is a colour threshold** on flat red discs. It is not a crop-health model.
 - **The field must be a rectangle aligned with x/y** (`core.coverage_path` uses the bounding box).
 - **Sensor and power numbers, hardware prices and Indian drone-rule compliance (type certification, pesticide spraying rules) have not been checked.** Do that before buying parts or flying outdoors.
@@ -42,7 +42,7 @@ Regenerate model and world after editing numbers: `python3 ros2_ws/src/terratwin
 Unit tests: `cd ros2_ws/src/terratwin_uav && python -m pytest test`.
 
 ## Next
-1. Decide the dock: a fixed ground station, or a much larger rover.
-2. Precision landing on the chosen pad (e.g. AprilTag), and find the cause of the failed landing.
+1. Design the station hardware: charging contacts, refill coupling, power and weather cover.
+2. Precision landing on the pad (e.g. AprilTag), and find the cause of the failed landing.
 3. Real field boundaries, then a trained crop-health detector.
 4. Hardware, cost and regulatory review.

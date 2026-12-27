@@ -93,14 +93,12 @@ def world():
     for i, (x, y) in enumerate(PATCHES):
         models.append(static(f'patch_{i}', f'{x} {y} 0.03 0 0 0',
                              visual('v', '0 0 0 0 0 0', cyl(PATCH_R, .02), '0.85 0.08 0.05')))
-    # Rover stand-in: a parked box with a landing pad. The real UGV model does not exist yet.
+    # Fixed charge-and-refill station beside the field; the UGV is not involved.
     deck = (f'<collision name="c"><pose>0 0 {PAD_TOP / 2} 0 0 0</pose><geometry>{box(1.2, 1.0, PAD_TOP)}'
             '</geometry></collision>'
-            + visual('body', f'0 0 {PAD_TOP / 2} 0 0 0', box(1.2, 1.0, PAD_TOP - .002), '0.9 0.55 0.05')
+            + visual('body', f'0 0 {PAD_TOP / 2} 0 0 0', box(1.2, 1.0, PAD_TOP - .002), '0.35 0.4 0.45')
             + visual('pad', f'0 0 {PAD_TOP - .001} 0 0 0', cyl(.45, .002), '0.95 0.95 0.95'))
-    for i, (x, y) in enumerate([(.45, .55), (.45, -.55), (-.45, .55), (-.45, -.55)]):
-        deck += visual(f'wheel{i}', f'{x} {y} 0.14 1.5707963 0 0', cyl(.14, .1), '0.05 0.05 0.05')
-    models.append(static('rover_dock', '0 0 0 0 0 0', deck))
+    models.append(static('ground_station', '0 0 0 0 0 0', deck))
     models.append(static('overview', '-12 -34 27 0 0.52 0.73',
                          '<sensor name="cam" type="camera"><always_on>1</always_on><update_rate>1</update_rate>'
                          '<topic>/kultiva/overview</topic><camera><horizontal_fov>1.05</horizontal_fov>'

@@ -1,4 +1,4 @@
-"""SIMULATION ONLY: virtual battery, spray tank and rover dock.
+"""SIMULATION ONLY: virtual battery, spray tank and fixed ground station.
 
 Stands in for hardware that does not exist yet. On a real aircraft /uav/battery
 comes from PX4 and /uav/tank_litres from a level sensor.
